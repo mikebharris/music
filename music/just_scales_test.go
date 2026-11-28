@@ -88,6 +88,33 @@ func Test_shouldReturnJustestFiveLimitJustChromaticScaleBasedOnPureRatios(t *tes
 	assert.Equal(t, JustInterval{numerator: 2, denominator: 1}, intervals[12])
 }
 
+func Test_shouldReturnJustTwoLimitScaleContainingTheUnisonAndTheOctave(t *testing.T) {
+	// Given
+	scale := NewJustIntonationChromaticScaleWithLimit(2)
+
+	// When
+	intervals := scale.Intervals()
+
+	// Then
+	assert.Equal(t, "2-limit Just Intonation", scale.System())
+	assert.Equal(t, "Just Intonation chromatic scale based on 2-limit pure ratios.", scale.Description())
+
+	assert.Equal(t, 2, len(intervals))
+	assert.Equal(t, JustInterval{numerator: 1, denominator: 1}, intervals[0])
+	assert.Equal(t, JustInterval{numerator: 2, denominator: 1}, intervals[1])
+}
+
+func Test_shouldReturnNoIntervalsWhenLimitLessThanTwo(t *testing.T) {
+	// Given
+	scale := NewJustIntonationChromaticScaleWithLimit(1)
+
+	// When
+	intervals := scale.Intervals()
+
+	// Then
+	assert.Equal(t, 0, len(intervals))
+}
+
 func Test_buildAFiveLimitJustChromaticScaleWithGreaterMajorSecondAndLesserMinorSeventhBasedOnPureRatios(t *testing.T) {
 	// Given
 	// Mike read the page at https://en.wikipedia.org/wiki/Five-limit_tuning and therefore

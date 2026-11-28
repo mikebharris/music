@@ -144,9 +144,16 @@ func NewHarmonicSeriesScale(partials uint) JustScale {
 
 func computeJustScaleWithLimit(limit int, filter func(interval JustInterval) bool) []JustInterval {
 	var primeMultipliers [][][]uint
-	for p := 3; p <= limit; p++ {
-		if isPrime(p) {
-			primeMultipliers = append(primeMultipliers, multipliers(uint(p)))
+	if limit < 2 {
+		return nil
+	}
+	if limit < 3 {
+		primeMultipliers = make([][][]uint, limit)
+	} else {
+		for p := 3; p <= limit; p++ {
+			if isPrime(p) {
+				primeMultipliers = append(primeMultipliers, multipliers(uint(p)))
+			}
 		}
 	}
 	return computeJustScale(buildMultiplierTablesFrom(primeMultipliers...), filter)
