@@ -38,7 +38,7 @@ func Test_ShouldReturnScaleForQuarterCommaMeantone(t *testing.T) {
 	// When
 	intervals := scale.Intervals()
 	assert.Equal(t, "Quarter-Comma Meantone", scale.System())
-	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 0.25 of a syntonic comma (81/80).", scale.Description())
+	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 1/4 of a syntonic comma (81/80).", scale.Description())
 	assert.Equal(t, 14, len(intervals))
 
 	assert.Equal(t, TemperedInterval(1.000), intervals[0])
@@ -54,6 +54,32 @@ func Test_ShouldReturnScaleForQuarterCommaMeantone(t *testing.T) {
 	assert.Equal(t, TemperedInterval(1.672), intervals[10])
 	assert.Equal(t, TemperedInterval(1.789), intervals[11])
 	assert.Equal(t, TemperedInterval(1.869), intervals[12])
+	assert.Equal(t, TemperedInterval(2.000), intervals[13])
+}
+
+func Test_ShouldReturnScaleForSixthCommaMeantone(t *testing.T) {
+	// Given
+	scale := NewSixthCommaMeantoneScale()
+
+	// When
+	intervals := scale.Intervals()
+	assert.Equal(t, "Sixth-Comma Meantone", scale.System())
+	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 1/6 of a syntonic comma (81/80).", scale.Description())
+	assert.Equal(t, 14, len(intervals))
+
+	assert.Equal(t, TemperedInterval(1.000), intervals[0])
+	assert.Equal(t, TemperedInterval(1.064), intervals[1])
+	assert.Equal(t, TemperedInterval(1.12), intervals[2])
+	assert.Equal(t, TemperedInterval(1.193), intervals[3])
+	assert.Equal(t, TemperedInterval(1.255), intervals[4])
+	assert.Equal(t, TemperedInterval(1.336), intervals[5])
+	assert.Equal(t, TemperedInterval(1.406), intervals[6])
+	assert.Equal(t, TemperedInterval(1.422), intervals[7])
+	assert.Equal(t, TemperedInterval(1.497), intervals[8])
+	assert.Equal(t, TemperedInterval(1.593), intervals[9])
+	assert.Equal(t, TemperedInterval(1.677), intervals[10])
+	assert.Equal(t, TemperedInterval(1.785), intervals[11])
+	assert.Equal(t, TemperedInterval(1.879), intervals[12])
 	assert.Equal(t, TemperedInterval(2.000), intervals[13])
 }
 

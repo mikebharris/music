@@ -27,8 +27,16 @@ func NewBachWohltemperierteKlavierScale() TemperedScale {
 func NewQuarterCommaMeantoneScale() TemperedScale {
 	return TemperedScale{
 		system:      "Quarter-Comma Meantone",
-		description: "Meantone temperament achieved by narrowing of fifths by 0.25 of a syntonic comma (81/80).",
+		description: "Meantone temperament achieved by narrowing of fifths by 1/4 of a syntonic comma (81/80).",
 		algorithm:   computeQuarterCommaMeantoneScale,
+	}
+}
+
+func NewSixthCommaMeantoneScale() TemperedScale {
+	return TemperedScale{
+		system:      "Sixth-Comma Meantone",
+		description: "Meantone temperament achieved by narrowing of fifths by 1/6 of a syntonic comma (81/80).",
+		algorithm:   computeSixthCommaMeantoneScale,
 	}
 }
 
@@ -78,7 +86,11 @@ func (s TemperedScale) ToFrequenciesForTonicOf(tonic float64, octaves uint) []fl
 type computeTemperedIntervalsFn func() []TemperedInterval
 
 func computeQuarterCommaMeantoneScale() []TemperedInterval {
-	return computeMeantoneScale(0.25, false)
+	return computeMeantoneScale(1.0/4.0, false)
+}
+
+func computeSixthCommaMeantoneScale() []TemperedInterval {
+	return computeMeantoneScale(1.0/6.0, false)
 }
 
 func computeMeantoneScale(fractionOfSyntonicCommaToTemperFifthsBy float64, extendScale bool) []TemperedInterval {
