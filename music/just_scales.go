@@ -34,7 +34,7 @@ func (s JustScale) IntervalStrings() []string {
 
 func (s JustScale) ToFrequenciesForTonicOf(tonic uint, octaves uint) []float64 {
 	var frequencies []float64
-	for octave := uint(0); octave < octaves; octave++ {
+	for octave := range octaves {
 		octaveMultiplier := math.Pow(2, float64(octave))
 		for _, interval := range s.Intervals() {
 			if interval.IsEqualTo(Unison()) && octave > 0 {
