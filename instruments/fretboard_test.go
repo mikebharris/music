@@ -315,12 +315,12 @@ func Test_newFretboardFromTemperedScale(t *testing.T) {
 			args: args{
 				length:  650.0,
 				octaves: 1,
-				scale:   music.NewQuarterCommaMeantoneScale(),
+				scale:   music.NewMeantoneScale(1, 4, false),
 				mode:    music.AeolianMode,
 			},
 			want: Fretboard{
-				System:      "Quarter-Comma Meantone",
-				Description: "Diatonic (Aeolian) fret positions based on Meantone temperament achieved by narrowing of fifths by 0.25 of a syntonic comma (81/80).",
+				System:      "1/4-Comma Meantone",
+				Description: "Diatonic (Aeolian) fret positions based on Meantone temperament achieved by narrowing of fifths by 1/4 of a syntonic comma (81/80).",
 				ScaleLength: 650.0,
 				Frets: []Fret{
 					{Position: 0, Interval: "1"},
