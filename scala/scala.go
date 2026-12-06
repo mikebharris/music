@@ -22,28 +22,28 @@ func NewScalaScaleFileFromScale(filename string, scale music.Scale) string {
 
 func newScalaScaleFileFromJustScale(filename string, scale music.JustScale) string {
 	numberOfIntervalsInFile := 0
-	intervalsContent := ""
+	var intervalsContent strings.Builder
 	for _, interval := range scale.Intervals() {
 		if interval.IsEqualTo(music.Unison()) {
 			continue
 		}
-		intervalsContent += fmt.Sprintf("%d/%d\n", interval.Numerator(), interval.Denominator())
+		intervalsContent.WriteString(fmt.Sprintf("%d/%d\n", interval.Numerator(), interval.Denominator()))
 		numberOfIntervalsInFile++
 	}
-	return scaleFileHeader(filename, scale.System(), scale.Description(), numberOfIntervalsInFile) + intervalsContent
+	return scaleFileHeader(filename, scale.System(), scale.Description(), numberOfIntervalsInFile) + intervalsContent.String()
 }
 
 func newScalaScaleFileFromTemperedScale(filename string, scale music.TemperedScale) string {
 	numberOfIntervalsInFile := 0
-	intervalsContent := ""
+	var intervalsContent strings.Builder
 	for _, interval := range scale.Intervals() {
 		if interval == 1.0 {
 			continue
 		}
-		intervalsContent += fmt.Sprintf("%.2f\n", interval.ToCents())
+		intervalsContent.WriteString(fmt.Sprintf("%.2f\n", interval.ToCents()))
 		numberOfIntervalsInFile++
 	}
-	return scaleFileHeader(filename, scale.System(), scale.Description(), numberOfIntervalsInFile) + intervalsContent
+	return scaleFileHeader(filename, scale.System(), scale.Description(), numberOfIntervalsInFile) + intervalsContent.String()
 }
 
 func scaleFileHeader(filename string, system string, description string, numberOfIntervalsInFile int) string {
