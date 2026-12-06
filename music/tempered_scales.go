@@ -10,7 +10,6 @@ type TemperedScale struct {
 	system      string
 	description string
 	algorithm   computeTemperedIntervalsFn
-	parameters  []any
 }
 
 // NewBachWohltemperierteKlavierScale Bach's Well Temperament as per
@@ -35,8 +34,23 @@ func NewMeantoneScale(numerator, denominator int, extend bool) TemperedScale {
 	return TemperedScale{
 		system:      system,
 		description: fmt.Sprintf("Meantone temperament achieved by narrowing of fifths by %d/%d of a syntonic comma (81/80).", numerator, denominator),
-		algorithm:   computeGivenMeantoneScale,
-		parameters:  []any{float64(numerator), float64(denominator), extend},
+		algorithm: func() []TemperedInterval {
+			return computeMeantoneScale(float64(numerator)/float64(denominator), extend)
+		},
+	}
+}
+
+func NewEqualTemperamentScale(divisionsOfOctave uint) TemperedScale {
+	return TemperedScale{
+		system:      "Equal Temperament",
+		description: fmt.Sprintf("%d-tone equal temperament.", divisionsOfOctave),
+		algorithm: func() []TemperedInterval {
+			intervals := []TemperedInterval{1.0}
+			for i := 1; i <= int(divisionsOfOctave); i++ {
+				intervals = append(intervals, TemperedInterval(math.Exp2(float64(i)/float64(divisionsOfOctave))))
+			}
+			return intervals
+		},
 	}
 }
 
@@ -64,7 +78,7 @@ func (s TemperedScale) Description() string {
 }
 
 func (s TemperedScale) Intervals() []TemperedInterval {
-	return s.algorithm(s.parameters)
+	return s.algorithm()
 }
 
 func (s TemperedScale) IntervalStrings() []string {
@@ -90,11 +104,7 @@ func (s TemperedScale) ToFrequenciesForTonicOf(tonic float64, octaves uint) []fl
 
 }
 
-type computeTemperedIntervalsFn func(parameters []any) []TemperedInterval
-
-func computeGivenMeantoneScale(parameters []any) []TemperedInterval {
-	return computeMeantoneScale(parameters[0].(float64)/parameters[1].(float64), parameters[2].(bool))
-}
+type computeTemperedIntervalsFn func() []TemperedInterval
 
 func computeMeantoneScale(fractionOfSyntonicCommaToTemperFifthsBy float64, extendScale bool) []TemperedInterval {
 	temperedFifth := PerfectFifth().ToFloat() * math.Pow(SyntonicComma().ToFloat(), -fractionOfSyntonicCommaToTemperFifthsBy)
@@ -125,7 +135,7 @@ func octaveReduceFloat(ratio float64) float64 {
 	return ratio
 }
 
-func computeBachScale([]any) []TemperedInterval {
+func computeBachScale() []TemperedInterval {
 	// Narrowing of the fifths as outlined by Lehman
 	temperingFractions := []float64{
 		0.0,         // Pure fifth
@@ -173,18 +183,4 @@ func computeBachScale([]any) []TemperedInterval {
 func toDecimalPlaces(v float64, p int) float64 {
 	exponent := math.Pow10(p)
 	return math.Round(v*exponent) / exponent
-}
-
-func NewEqualTemperamentScale(divisionsOfOctave uint) TemperedScale {
-	return TemperedScale{
-		system:      "Equal Temperament",
-		description: fmt.Sprintf("%d-tone equal temperament.", divisionsOfOctave),
-		algorithm: func([]any) []TemperedInterval {
-			intervals := []TemperedInterval{1.0}
-			for i := 1; i <= int(divisionsOfOctave); i++ {
-				intervals = append(intervals, TemperedInterval(math.Exp2(float64(i)/float64(divisionsOfOctave))))
-			}
-			return intervals
-		},
-	}
 }
