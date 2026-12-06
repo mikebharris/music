@@ -10,6 +10,7 @@ type TemperedScale struct {
 	system      string
 	description string
 	algorithm   computeTemperedIntervalsFn
+	parameters  []any
 }
 
 // NewBachWohltemperierteKlavierScale Bach's Well Temperament as per
@@ -24,28 +25,34 @@ func NewBachWohltemperierteKlavierScale() TemperedScale {
 	}
 }
 
-func NewQuarterCommaMeantoneScale() TemperedScale {
+func NewMeantoneScale(numerator, denominator int, extend bool) TemperedScale {
+	var system string
+	if extend {
+		system = fmt.Sprintf("Extended %d/%d-Comma Meantone", numerator, denominator)
+	} else {
+		system = fmt.Sprintf("%d/%d-Comma Meantone", numerator, denominator)
+	}
 	return TemperedScale{
-		system:      "Quarter-Comma Meantone",
-		description: "Meantone temperament achieved by narrowing of fifths by 1/4 of a syntonic comma (81/80).",
-		algorithm:   computeQuarterCommaMeantoneScale,
+		system:      system,
+		description: fmt.Sprintf("Meantone temperament achieved by narrowing of fifths by %d/%d of a syntonic comma (81/80).", numerator, denominator),
+		algorithm:   computeGivenMeantoneScale,
+		parameters:  []any{float64(numerator), float64(denominator), extend},
 	}
 }
 
-func NewSixthCommaMeantoneScale() TemperedScale {
-	return TemperedScale{
-		system:      "Sixth-Comma Meantone",
-		description: "Meantone temperament achieved by narrowing of fifths by 1/6 of a syntonic comma (81/80).",
-		algorithm:   computeSixthCommaMeantoneScale,
-	}
+func NewQuarterCommaMeantoneScale() TemperedScale {
+	// legacy
+	scale := NewMeantoneScale(1, 4, false)
+	scale.system = "Quarter-Comma Meantone"
+	scale.description = "Meantone temperament achieved by narrowing of fifths by 0.25 of a syntonic comma (81/80)."
+	return scale
 }
 
 func NewExtendedQuarterCommaMeantoneScale() TemperedScale {
-	return TemperedScale{
-		system:      "Extended Quarter-Comma Meantone",
-		description: "Meantone temperament achieved by narrowing of fifths by 0.25 of a syntonic comma (81/80).",
-		algorithm:   computeExtendedQuarterCommaMeantoneScale,
-	}
+	scale := NewMeantoneScale(1, 4, true)
+	scale.system = "Extended Quarter-Comma Meantone"
+	scale.description = "Meantone temperament achieved by narrowing of fifths by 0.25 of a syntonic comma (81/80)."
+	return scale
 }
 
 func (s TemperedScale) System() string {
@@ -57,7 +64,7 @@ func (s TemperedScale) Description() string {
 }
 
 func (s TemperedScale) Intervals() []TemperedInterval {
-	return s.algorithm()
+	return s.algorithm(s.parameters)
 }
 
 func (s TemperedScale) IntervalStrings() []string {
@@ -83,14 +90,10 @@ func (s TemperedScale) ToFrequenciesForTonicOf(tonic float64, octaves uint) []fl
 
 }
 
-type computeTemperedIntervalsFn func() []TemperedInterval
+type computeTemperedIntervalsFn func(parameters []any) []TemperedInterval
 
-func computeQuarterCommaMeantoneScale() []TemperedInterval {
-	return computeMeantoneScale(1.0/4.0, false)
-}
-
-func computeSixthCommaMeantoneScale() []TemperedInterval {
-	return computeMeantoneScale(1.0/6.0, false)
+func computeGivenMeantoneScale(parameters []any) []TemperedInterval {
+	return computeMeantoneScale(parameters[0].(float64)/parameters[1].(float64), parameters[2].(bool))
 }
 
 func computeMeantoneScale(fractionOfSyntonicCommaToTemperFifthsBy float64, extendScale bool) []TemperedInterval {
@@ -110,7 +113,7 @@ func computeMeantoneScale(fractionOfSyntonicCommaToTemperFifthsBy float64, exten
 	return ratiosOfNotesToFundamental
 }
 
-func computeExtendedQuarterCommaMeantoneScale() []TemperedInterval {
+func computeExtendedQuarterCommaMeantoneScale([]any) []TemperedInterval {
 	return computeMeantoneScale(0.25, true)
 }
 
@@ -126,7 +129,7 @@ func octaveReduceFloat(ratio float64) float64 {
 	return ratio
 }
 
-func computeBachScale() []TemperedInterval {
+func computeBachScale([]any) []TemperedInterval {
 	// Narrowing of the fifths as outlined by Lehman
 	temperingFractions := []float64{
 		0.0,         // Pure fifth
@@ -180,7 +183,7 @@ func NewEqualTemperamentScale(divisionsOfOctave uint) TemperedScale {
 	return TemperedScale{
 		system:      "Equal Temperament",
 		description: fmt.Sprintf("%d-tone equal temperament.", divisionsOfOctave),
-		algorithm: func() []TemperedInterval {
+		algorithm: func([]any) []TemperedInterval {
 			intervals := []TemperedInterval{1.0}
 			for i := 1; i <= int(divisionsOfOctave); i++ {
 				intervals = append(intervals, TemperedInterval(math.Exp2(float64(i)/float64(divisionsOfOctave))))

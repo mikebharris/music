@@ -38,7 +38,7 @@ func Test_ShouldReturnScaleForQuarterCommaMeantone(t *testing.T) {
 	// When
 	intervals := scale.Intervals()
 	assert.Equal(t, "Quarter-Comma Meantone", scale.System())
-	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 1/4 of a syntonic comma (81/80).", scale.Description())
+	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 0.25 of a syntonic comma (81/80).", scale.Description())
 	assert.Equal(t, 14, len(intervals))
 
 	assert.Equal(t, TemperedInterval(1.000), intervals[0])
@@ -57,13 +57,13 @@ func Test_ShouldReturnScaleForQuarterCommaMeantone(t *testing.T) {
 	assert.Equal(t, TemperedInterval(2.000), intervals[13])
 }
 
-func Test_ShouldReturnScaleForSixthCommaMeantone(t *testing.T) {
+func Test_ShouldReturnScaleForSpecifiedMeantone(t *testing.T) {
 	// Given
-	scale := NewSixthCommaMeantoneScale()
+	scale := NewMeantoneScale(1, 6, false)
 
 	// When
 	intervals := scale.Intervals()
-	assert.Equal(t, "Sixth-Comma Meantone", scale.System())
+	assert.Equal(t, "1/6-Comma Meantone", scale.System())
 	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 1/6 of a syntonic comma (81/80).", scale.Description())
 	assert.Equal(t, 14, len(intervals))
 
@@ -83,7 +83,7 @@ func Test_ShouldReturnScaleForSixthCommaMeantone(t *testing.T) {
 	assert.Equal(t, TemperedInterval(2.000), intervals[13])
 }
 
-func Test_ShouldReturnScaleForExtendedQuarterCommaMeantone(t *testing.T) {
+func Test_ShouldReturnScaleForExtendedMeantone(t *testing.T) {
 	// Given
 	scale := NewExtendedQuarterCommaMeantoneScale()
 
@@ -113,6 +113,17 @@ func Test_ShouldReturnScaleForExtendedQuarterCommaMeantone(t *testing.T) {
 	assert.Equal(t, TemperedInterval(1.869), intervals[17])
 	assert.Equal(t, TemperedInterval(1.914), intervals[18])
 	assert.Equal(t, TemperedInterval(2.000), intervals[19])
+}
+
+func Test_ShouldReturnScaleForSpecifiedExtendedMeantone(t *testing.T) {
+	// Given
+	scale := NewMeantoneScale(2, 7, true)
+
+	// When
+	intervals := scale.Intervals()
+	assert.Equal(t, "Extended 2/7-Comma Meantone", scale.System())
+	assert.Equal(t, "Meantone temperament achieved by narrowing of fifths by 2/7 of a syntonic comma (81/80).", scale.Description())
+	assert.Equal(t, 20, len(intervals))
 }
 
 func Test_ShouldReturnScaleFor12ToneEqualTemperament(t *testing.T) {
