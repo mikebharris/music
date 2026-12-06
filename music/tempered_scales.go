@@ -77,7 +77,7 @@ func (s TemperedScale) IntervalStrings() []string {
 
 func (s TemperedScale) ToFrequenciesForTonicOf(tonic float64, octaves uint) []float64 {
 	var frequencies []float64
-	for octave := uint(0); octave < octaves; octave++ {
+	for octave := range octaves {
 		octaveMultiplier := math.Pow(2, float64(octave))
 		for _, interval := range s.Intervals() {
 			if interval.IsUnison() && octave > 0 {
@@ -113,10 +113,6 @@ func computeMeantoneScale(fractionOfSyntonicCommaToTemperFifthsBy float64, exten
 	return ratiosOfNotesToFundamental
 }
 
-func computeExtendedQuarterCommaMeantoneScale([]any) []TemperedInterval {
-	return computeMeantoneScale(0.25, true)
-}
-
 func octaveReduceFloat(ratio float64) float64 {
 	for ratio >= 2.0 || ratio < 1.0 {
 		if ratio >= 2.0 {
@@ -148,7 +144,7 @@ func computeBachScale([]any) []TemperedInterval {
 
 	// Calculate tempered fifths
 	temperedFifths := make([]float64, 12)
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		temperedFifths[i] = 3.0 / 2.0 * math.Pow(PythagoreanComma().ToFloat(), temperingFractions[i])
 	}
 
