@@ -60,7 +60,7 @@ func scaleTypeFromMode(mode music.MusicalMode) string {
 }
 
 func (f *Fretboard) makeTemperedFrets(intervals []music.TemperedInterval, mode music.MusicalMode, octaves int) {
-	for octave := 0; octave < octaves; octave++ {
+	for octave := range octaves {
 		for i, interval := range intervals {
 			if octave > 0 && i == 0 {
 				continue // skip unison on subsequent octaves
@@ -96,7 +96,7 @@ func diatonicFretMap(intervalPosition int, mode music.MusicalMode) bool {
 }
 
 func (f *Fretboard) makeJustFrets(intervals []music.JustInterval, mode music.MusicalMode, octaves int) {
-	for octave := 0; octave < octaves; octave++ {
+	for octave := range octaves {
 		for _, interval := range intervals {
 			if octave > 0 && interval == music.Unison() {
 				continue // skip unison on subsequent octaves
