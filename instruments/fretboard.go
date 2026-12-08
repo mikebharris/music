@@ -8,6 +8,15 @@ import (
 	"github.com/mikebharris/music/music"
 )
 
+type FretLayout string
+
+func (l FretLayout) IsDiatonic() bool {
+	return l == diatonicFretLayout
+}
+
+const chromaticFretLayout FretLayout = "chromatic"
+const diatonicFretLayout FretLayout = "diatonic"
+
 type Fret struct {
 	Label    string  `json:"label"`
 	Position float64 `json:"position"`
@@ -29,13 +38,13 @@ func (f Fretboard) String() string {
 	return string(b)
 }
 
-func NewFretboardFromJustScale(length float64, octaves int, scale music.JustScale, mode music.MusicalMode) Fretboard {
+func NewFretboardFromJustScale(length float64, octaves int, scale music.JustScale, layout FretLayout, mode music.MusicalMode) Fretboard {
 	fretboard := Fretboard{
 		System:      scale.System(),
 		Description: fmt.Sprintf("%s fret positions based on %s", scaleTypeFromMode(mode), scale.Description()),
 		ScaleLength: length,
 	}
-	fretboard.makeJustFrets(scale.Intervals(), mode, octaves)
+	fretboard.makeJustFrets(scale.Intervals(), layout, mode, octaves)
 	return fretboard
 }
 
@@ -95,14 +104,14 @@ func diatonicFretMap(intervalPosition int, mode music.MusicalMode) bool {
 	return true
 }
 
-func (f *Fretboard) makeJustFrets(intervals []music.JustInterval, mode music.MusicalMode, octaves int) {
+func (f *Fretboard) makeJustFrets(intervals []music.JustInterval, layout FretLayout, mode music.MusicalMode, octaves int) {
 	for octave := range octaves {
 		for _, interval := range intervals {
 			if octave > 0 && interval == music.Unison() {
 				continue // skip unison on subsequent octaves
 			}
 			semitone := int(math.Round(interval.ToCents() / 100))
-			if mode.IsDiatonic() && semitone > 0 && !diatonicFretMap(semitone, mode) {
+			if layout.IsDiatonic() && mode.IsDiatonic() && semitone > 0 && !diatonicFretMap(semitone, mode) {
 				continue
 			}
 			// Fret position: distance from nut = ScaleLength * (1 - denom / (numer * 2^octave))

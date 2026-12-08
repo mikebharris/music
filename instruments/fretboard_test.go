@@ -13,6 +13,7 @@ func Test_newFretboardFromJustScale(t *testing.T) {
 		length  float64
 		octaves int
 		scale   music.JustScale
+		layout  FretLayout
 		mode    music.MusicalMode
 	}
 	tests := []struct {
@@ -26,6 +27,7 @@ func Test_newFretboardFromJustScale(t *testing.T) {
 				length:  650.0,
 				octaves: 1,
 				scale:   music.NewJustIntonationChromaticScaleWithLimit(3),
+				layout:  chromaticFretLayout,
 			},
 			want: Fretboard{
 				System:      "3-limit Just Intonation",
@@ -47,6 +49,7 @@ func Test_newFretboardFromJustScale(t *testing.T) {
 				length:  650.0,
 				octaves: 2,
 				scale:   music.NewJustIntonationChromaticScaleWithLimit(5),
+				layout:  diatonicFretLayout,
 				mode:    music.IonianMode,
 			},
 			want: Fretboard{
@@ -75,7 +78,7 @@ func Test_newFretboardFromJustScale(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := NewFretboardFromJustScale(tt.args.length, tt.args.octaves, tt.args.scale, tt.args.mode); !reflect.DeepEqual(got, tt.want) {
+			if got := NewFretboardFromJustScale(tt.args.length, tt.args.octaves, tt.args.scale, tt.args.layout, tt.args.mode); !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("newFretboardFromJustScale() = %v, want %v", got, tt.want)
 			}
 		})
