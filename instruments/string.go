@@ -208,6 +208,32 @@ func NewFrettedStringInstrument(name string) FrettedStringInstrument {
 	}
 }
 
+type StringInstrument struct {
+	Name    string
+	Length  float32
+	Courses []Course
+}
+
+func (i StringInstrument) withScaleLength(l float32) StringInstrument {
+	i.Length = l
+	return i
+}
+
+func (i *StringInstrument) addCourse(number uint8, tunedTo string, length ...float64) {
+	var stringLength float64
+	i.Courses = append(i.Courses, Course{
+		Number:     number,
+		Length:     stringLength,
+		OpenTuning: tunedTo,
+	})
+}
+
+func NewStringInstrument(name string) StringInstrument {
+	return StringInstrument{
+		Name: name,
+	}
+}
+
 func NewTemperedFretboard() TemperedFretboard {
 	return TemperedFretboard{}
 }

@@ -7,6 +7,27 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func Test_ShouldReturnAViolin(t *testing.T) {
+	// Given
+
+	// a violin has a scale length and a fingerboard, but no frets
+	// so what does scale length belong to?  not the fretboard
+	// and perhaps fretboard is a fingerboard, right?
+	// and what about a talharpa that has no fingerboard?
+	// on a fretless instrument, the fingerboard is an unimportant factor
+
+	// When
+	instrument := NewStringInstrument("violin").withScaleLength(400.00)
+	instrument.addCourse(1, "E5")
+	instrument.addCourse(2, "A4")
+	instrument.addCourse(3, "D4")
+	instrument.addCourse(4, "G3")
+
+	// Then
+	assert.Equal(t, "violin", instrument.Name)
+	assert.Equal(t, 4, len(instrument.Courses))
+}
+
 func Test_ShouldReturnABulkStandardSixStringGuitarIn12EDO(t *testing.T) {
 	// Given
 	// When
