@@ -1,6 +1,6 @@
 module github.com/mikebharris/music/instruments
 
-go 1.26.2
+go 1.27
 
 require (
 	github.com/mikebharris/music/music v0.5.1
