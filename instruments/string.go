@@ -89,11 +89,6 @@ func (f TemperedFretboard) withScaleLength(l float64) TemperedFretboard {
 	return f
 }
 
-//func (f TemperedFretboard) chromatic() TemperedFretboard {
-//	f.strategy = chromaticFrettingStrategy
-//	return f
-//}
-
 func (f TemperedFretboard) withScale(scale music.TemperedScale) TemperedFretboard {
 	f.Scale = scale
 	return f
@@ -140,14 +135,13 @@ func (i FrettedStringInstrument) computeFretPositions() []Fret {
 	switch f := i.Fretboard.(type) {
 	case TemperedFretboard:
 		for octave := range octaves {
-			for i, interval := range f.Scale.Intervals() {
-				if i == 0 {
+			for n, interval := range f.Scale.Intervals() {
+				if n == 0 {
 					continue // skip unison on subsequent octaves
 				}
-				//semitone := int(math.Round(interval.ToCents() / 100))
-				//if mode.IsDiatonic() && i > 0 && !diatonicFretMap(semitone, mode) {
-				//	continue // skip the note if it's not in the diatonic scale
-				//}
+				if !i.Fretboard.(TemperedFretboard).strategy(uint8(n)) {
+					continue
+				}
 				cents := interval.ToCents() + float64(octave)*1200
 				frets = append(frets, Fret{
 					Position: math.Round((f.Length-(f.Length/interval.Value())/math.Pow(2, float64(octave)))*100) / 100,
@@ -158,14 +152,13 @@ func (i FrettedStringInstrument) computeFretPositions() []Fret {
 		}
 	case JustFretboard:
 		for octave := range octaves {
-			for _, interval := range f.Scale.Intervals() {
+			for n, interval := range f.Scale.Intervals() {
 				if octave == 0 && interval == music.Unison() {
 					continue // skip unison on subsequent octaves
 				}
-				//semitone := int(math.Round(interval.ToCents() / 100))
-				//if layout.IsDiatonic() && mode.IsDiatonic() && semitone > 0 && !diatonicFretMap(semitone, mode) {
-				//	continue
-				//}
+				if !i.Fretboard.(JustFretboard).strategy(uint8(n)) {
+					continue
+				}
 				// Fret position: distance from nut = ScaleLength * (1 - denom / (numer * 2^octave))
 				position := f.Length * (1 - float64(interval.Denominator())/(float64(interval.Numerator())*math.Pow(2, float64(octave))))
 				frets = append(frets, Fret{
@@ -184,22 +177,16 @@ func (i FrettedStringInstrument) noteAt(course int, fret int) string {
 	return "E"
 }
 
-func chromaticFrettingStrategy(fretNumber uint8) bool {
+func chromaticFrettingStrategy(uint8) bool {
 	return true
 }
 
-func diatonicFrettingStrategy(fretNumber uint8) bool {
-	return true
+func mixolydianFrettingStrategy(fretNumber uint8) bool {
+	return diatonicFretMap(int(fretNumber), music.MixolydianMode)
 }
 
-func dulcimerFrettingStrategy(fretNumber uint8) bool {
-	switch fretNumber {
-	case 2:
-		return true
-	case 4:
-		return true
-	}
-	return false
+func ionianFrettingStrategy(number uint8) bool {
+	return diatonicFretMap(int(number), music.IonianMode)
 }
 
 func NewFrettedStringInstrument(name string) FrettedStringInstrument {
